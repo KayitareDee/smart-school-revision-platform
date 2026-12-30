@@ -1,6 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import SubjectCard from "../components/SubjectCard";
+import SectionTitle from "../components/SectionTitle";
+import Stat from "../components/Stat";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 
 type Subject = { id: string; name: string; description: string; topics: string[]; color: string };
@@ -23,7 +26,7 @@ const questions: Question[] = [
   { id: 7, subject: "Mathematics", topic: "Statistics", prompt: "Find the mean of 2, 4 and 6.", options: ["3", "4", "5", "6"], answer: 1, explanation: "(2 + 4 + 6) ÷ 3 = 4." },
   { id: 8, subject: "Mathematics", topic: "Fractions", prompt: "What is 1/2 + 1/4?", options: ["1/6", "2/6", "3/4", "1"], answer: 2, explanation: "Convert 1/2 to 2/4, then add to get 3/4." },
   { id: 9, subject: "Mathematics", topic: "Geometry", prompt: "How many sides does a hexagon have?", options: ["5", "6", "7", "8"], answer: 1, explanation: "A hexagon is a six-sided polygon." },
-  { id: 10, subject: "Mathematics", topic: "Equations", prompt: "If y = 3, what is 2y²?", options: ["12", "18", "24", "36"], answer: 2, explanation: "2 × 3² = 2 × 9 = 18. Correct option is 18.", },
+  { id: 10, subject: "Mathematics", topic: "Equations", prompt: "If y = 3, what is 2y²?", options: ["12", "18", "24", "36"], answer: 1, explanation: "2 × 3² = 2 × 9 = 18.", },
   { id: 11, subject: "English", topic: "Grammar", prompt: "Choose the correct sentence.", options: ["She go to school.", "She goes to school.", "She going school.", "She gone school."], answer: 1, explanation: "With the third-person singular subject 'she', use 'goes'." },
   { id: 12, subject: "English", topic: "Vocabulary", prompt: "Which word is closest in meaning to 'rapid'?", options: ["Slow", "Quick", "Quiet", "Weak"], answer: 1, explanation: "'Rapid' means fast or quick." },
   { id: 13, subject: "English", topic: "Grammar", prompt: "What is the past tense of 'write'?", options: ["Writed", "Written", "Wrote", "Writing"], answer: 2, explanation: "The simple past tense of write is wrote." },
@@ -121,7 +124,7 @@ export default function Home() {
         <section className="mt-7 grid gap-4 sm:grid-cols-3">
           <Stat label="Subjects" value="4" detail="Learning areas" /><Stat label="Practice bank" value="20" detail="Sample questions" /><Stat label="Quiz attempts" value={String(results.length)} detail="Saved on this browser" />
         </section>
-        <section className="mt-10"><SectionTitle eyebrow="START REVISING" title="Choose a subject" /><div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{subjects.map(s => <SubjectCard key={s.id} subject={s} onOpen={() => setView("subjects")} />)}</div></section>
+        <section id="subjects" className="mt-10"><SectionTitle eyebrow="START REVISING" title="Choose a subject" /><div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{subjects.map(s => <SubjectCard key={s.id} subject={s} onOpen={() => setView("subjects")} />)}</div></section>
       </>}
 
       {view === "subjects" && <>
@@ -161,6 +164,4 @@ export default function Home() {
   </main>;
 }
 
-function SectionTitle({eyebrow,title}:{eyebrow:string;title:string}) { return <div><p className="text-xs font-bold tracking-[.18em] text-blue-700">{eyebrow}</p><h2 className="mt-2 text-3xl font-black text-slate-900">{title}</h2></div>; }
-function Stat({label,value,detail}:{label:string;value:string;detail:string}) { return <div className="rounded-2xl border border-slate-200 bg-white p-5"><p className="text-sm text-slate-500">{label}</p><p className="mt-2 text-3xl font-black">{value}</p><p className="mt-1 text-xs text-slate-400">{detail}</p></div>; }
-function SubjectCard({subject,onOpen}:{subject:Subject;onOpen:()=>void}) { return <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><div className="flex items-start justify-between gap-2"><h3 className="text-lg font-bold">{subject.name}</h3><span className="rounded-lg bg-slate-100 px-2 py-1 text-xs text-slate-600">{subject.topics.length} topics</span></div><p className="mt-2 min-h-12 text-sm leading-6 text-slate-600">{subject.description}</p><ul className="mt-3 space-y-1 text-xs text-slate-500">{subject.topics.map(t=><li key={t}>• {t}</li>)}</ul><Link href={"/subjects/"+subject.id} className="mt-4 inline-block text-sm font-bold text-blue-700 hover:underline">Open learning materials →</Link><button onClick={onOpen} className="ml-4 mt-4 text-sm font-semibold text-slate-500 hover:text-blue-700">Practice</button></article>; }
+
