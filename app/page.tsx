@@ -1,3 +1,7 @@
+"use client";
+
+import { useMemo, useState } from "react";
+
 const subjects = [
   { name: "Mathematics", detail: "Algebra, geometry and past-paper practice", progress: 72, color: "bg-blue-500" },
   { name: "English", detail: "Reading, writing and language skills", progress: 48, color: "bg-emerald-500" },
@@ -11,7 +15,53 @@ const tasks = [
   { time: "14:00", title: "English — Comprehension practice", type: "Practice" }
 ];
 
+const questions = [
+  { question: "Solve: 3x + 5 = 20. What is x?", options: ["3", "5", "7", "15"], answer: 1, explanation: "Subtract 5 from both sides to get 3x = 15, then divide by 3." },
+  { question: "What is the value of the angle in a straight line?", options: ["90°", "180°", "270°", "360°"], answer: 1, explanation: "Angles on a straight line add up to 180°." },
+  { question: "Which of these is a prime number?", options: ["9", "15", "17", "21"], answer: 2, explanation: "17 has exactly two positive factors: 1 and 17." },
+  { question: "What is the area of a rectangle with length 8 cm and width 3 cm?", options: ["11 cm²", "22 cm²", "24 cm²", "48 cm²"], answer: 2, explanation: "Area = length × width = 8 × 3 = 24 cm²." },
+  { question: "What is 25% of 80?", options: ["10", "15", "20", "25"], answer: 2, explanation: "25% is one quarter, and 80 ÷ 4 = 20." }
+];
+
 export default function Home() {
+  const [started, setStarted] = useState(false);
+  const [questionIndex, setQuestionIndex] = useState(0);
+  const [selected, setSelected] = useState<number | null>(null);
+  const [answers, setAnswers] = useState<number[]>([]);
+  const [finished, setFinished] = useState(false);
+
+  const score = useMemo(
+    () => answers.reduce((total, answer, index) => total + (answer === questions[index].answer ? 1 : 0), 0),
+    [answers]
+  );
+
+  function chooseAnswer(index: number) {
+    if (selected !== null) return;
+    setSelected(index);
+  }
+
+  function nextQuestion() {
+    if (selected === null) return;
+    const nextAnswers = [...answers, selected];
+    setAnswers(nextAnswers);
+    if (questionIndex === questions.length - 1) {
+      setFinished(true);
+    } else {
+      setQuestionIndex(questionIndex + 1);
+      setSelected(null);
+    }
+  }
+
+  function restartQuiz() {
+    setStarted(false);
+    setQuestionIndex(0);
+    setSelected(null);
+    setAnswers([]);
+    setFinished(false);
+  }
+
+  const question = questions[questionIndex];
+
   return (
     <main className="min-h-screen">
       <header className="border-b border-slate-200 bg-white">
@@ -58,8 +108,30 @@ export default function Home() {
           </div>
           <div id="practice" className="rounded-2xl border border-blue-100 bg-blue-50 p-6">
             <p className="text-sm font-semibold text-blue-700">EXAM PREPARATION</p><h2 className="mt-1 text-xl font-bold">Ready to practise?</h2><p className="mt-3 text-sm leading-6 text-slate-600">Build confidence with topic-based quizzes and national examination-style questions.</p>
-            <div className="mt-5 rounded-xl bg-white p-4"><p className="text-sm font-semibold">Quick practice</p><p className="mt-1 text-xs text-slate-500">Mathematics · 10 questions · 15 minutes</p><button className="mt-4 w-full rounded-xl bg-blue-700 px-4 py-3 text-sm font-bold text-white hover:bg-blue-800">Start sample quiz</button></div>
-            <p className="mt-3 text-xs text-slate-500">Interactive quiz functionality will be added in the next development stage.</p>
+            <div className="mt-5 rounded-xl bg-white p-4">
+              {!started ? <>
+                <p className="text-sm font-semibold">Mathematics quick practice</p><p className="mt-1 text-xs text-slate-500">5 questions · Multiple choice · Instant feedback</p>
+                <button onClick={() => setStarted(true)} className="mt-4 w-full rounded-xl bg-blue-700 px-4 py-3 text-sm font-bold text-white hover:bg-blue-800">Start sample quiz</button>
+              </> : finished ? <>
+                <p className="text-sm font-bold text-slate-900">Quiz completed!</p>
+                <p className="mt-2 text-3xl font-extrabold text-blue-700">{score} / {questions.length}</p>
+                <p className="mt-1 text-sm text-slate-600">You answered {Math.round((score / questions.length) * 100)}% correctly.</p>
+                <p className="mt-3 text-xs text-slate-500">Review the explanations by restarting the quiz and selecting each answer.</p>
+                <button onClick={restartQuiz} className="mt-4 w-full rounded-xl bg-blue-700 px-4 py-3 text-sm font-bold text-white hover:bg-blue-800">Try again</button>
+              </> : <>
+                <div className="flex items-center justify-between text-xs font-semibold text-slate-500"><span>Question {questionIndex + 1} of {questions.length}</span><span>{Math.round((questionIndex / questions.length) * 100)}% complete</span></div>
+                <div className="mt-2 h-1.5 rounded-full bg-slate-100"><div className="h-1.5 rounded-full bg-blue-600" style={{ width: ((questionIndex + 1) / questions.length * 100) + "%" }} /></div>
+                <p className="mt-4 text-sm font-bold text-slate-900">{question.question}</p>
+                <div className="mt-3 space-y-2">{question.options.map((option, index) => {
+                  const isCorrect = selected !== null && index === question.answer;
+                  const isWrong = selected === index && index !== question.answer;
+                  return <button key={option} onClick={() => chooseAnswer(index)} disabled={selected !== null} className={`w-full rounded-lg border px-3 py-2 text-left text-sm transition ${isCorrect ? "border-emerald-500 bg-emerald-50 text-emerald-800" : isWrong ? "border-red-400 bg-red-50 text-red-700" : "border-slate-200 bg-white text-slate-700 hover:border-blue-400"}`}>{option}</button>;
+                })}</div>
+                {selected !== null && <p className="mt-3 rounded-lg bg-slate-50 p-3 text-xs leading-5 text-slate-600">{selected === question.answer ? "Correct! " : "Not quite. "}{question.explanation}</p>}
+                <button onClick={nextQuestion} disabled={selected === null} className="mt-4 w-full rounded-xl bg-blue-700 px-4 py-3 text-sm font-bold text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:bg-slate-300">{questionIndex === questions.length - 1 ? "See my result" : "Next question"}</button>
+              </>}
+            </div>
+            <p className="mt-3 text-xs text-slate-500">Sample questions for demonstration; connect a curriculum-aligned question bank for real exam preparation.</p>
           </div>
         </section>
         <footer className="mt-12 border-t border-slate-200 py-6 text-center text-xs text-slate-400">Smart School Learning & National Examination Revision Platform · Student prototype</footer>
