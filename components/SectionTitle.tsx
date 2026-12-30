@@ -1,0 +1,1 @@
+export default function SectionTitle({eyebrow,title}:{eyebrow:string;title:string}) { return <div><p className="text-xs font-bold tracking-[.18em] text-blue-700">{eyebrow}</p><h2 className="mt-2 text-3xl font-black text-slate-900">{title}</h2></div>; }
