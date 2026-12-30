@@ -4,6 +4,16 @@ import Link from "next/link";
 import SubjectCard from "../components/SubjectCard";
 import SectionTitle from "../components/SectionTitle";
 import Stat from "../components/Stat";
+import ProgressBar from "../components/ProgressBar";
+import { subjects } from "../data/subjects";
+import { FormEvent, useEffect, useMemo, useState } from "react";
+
+use client";
+
+import Link from "next/link";
+import SubjectCard from "../components/SubjectCard";
+import SectionTitle from "../components/SectionTitle";
+import Stat from "../components/Stat";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 
 type Subject = { id: string; name: string; description: string; topics: string[]; color: string };
@@ -147,7 +157,7 @@ export default function Home() {
       {view === "quiz" && <>
         <SectionTitle eyebrow="INTERACTIVE ASSESSMENT" title="Quiz and automatic marking" />
         {!quizItems.length && <div className="mt-5 rounded-2xl border border-slate-200 bg-white p-6"><p className="text-slate-600">Choose a subject to start a quiz. Each quiz has ten questions.</p><div className="mt-4 flex flex-wrap gap-3">{["Mathematics","English"].map(s=><button key={s} onClick={()=>startQuiz(s)} className={primary}>Start {s}</button>)}</div></div>}
-        {quizItems.length > 0 && !complete && <div className="mt-5 max-w-2xl rounded-2xl border border-slate-200 bg-white p-6"><div className="flex justify-between text-sm text-slate-500"><span>{quizSubject}</span><span>Question {current+1} of {quizItems.length}</span></div><div className="mt-3 h-2 rounded-full bg-slate-100"><div className="h-2 rounded-full bg-blue-600" style={{width:((current+1)/quizItems.length*100)+"%"}} /></div><h3 className="mt-6 text-xl font-bold">{quizItems[current].prompt}</h3><div className="mt-4 grid gap-2">{quizItems[current].options.map((o,i)=><button key={o} onClick={()=>setSelected(i)} className={selected===i ? "rounded-xl border-2 border-blue-600 bg-blue-50 p-3 text-left font-semibold text-blue-900" : "rounded-xl border border-slate-200 p-3 text-left hover:border-blue-300"}>{String.fromCharCode(65+i)}. {o}</button>)}</div><button disabled={selected===null} onClick={submitAnswer} className={primary+" mt-6 w-full disabled:cursor-not-allowed disabled:opacity-40"}>{current===quizItems.length-1?"Submit quiz":"Next question"}</button></div>}
+        {quizItems.length > 0 && !complete && <div className="mt-5 max-w-2xl rounded-2xl border border-slate-200 bg-white p-6"><div className="flex justify-between text-sm text-slate-500"><span>{quizSubject}</span><span>Question {current+1} of {quizItems.length}</span></div><ProgressBar value={(current+1)/quizItems.length*100} /><h3 className="mt-6 text-xl font-bold">{quizItems[current].prompt}</h3><div className="mt-4 grid gap-2">{quizItems[current].options.map((o,i)=><button key={o} onClick={()=>setSelected(i)} className={selected===i ? "rounded-xl border-2 border-blue-600 bg-blue-50 p-3 text-left font-semibold text-blue-900" : "rounded-xl border border-slate-200 p-3 text-left hover:border-blue-300"}>{String.fromCharCode(65+i)}. {o}</button>)}</div><button disabled={selected===null} onClick={submitAnswer} className={primary+" mt-6 w-full disabled:cursor-not-allowed disabled:opacity-40"}>{current===quizItems.length-1?"Submit quiz":"Next question"}</button></div>}
         {complete && <div className="mt-5 max-w-xl rounded-2xl border border-emerald-200 bg-white p-7"><p className="text-sm font-bold text-emerald-700">QUIZ COMPLETED</p><h3 className="mt-2 text-3xl font-black">{answers.reduce((n,a,i)=>n+(a===quizItems[i].answer?1:0),0)} / {quizItems.length}</h3><p className="mt-2 text-slate-600">Your result has been saved to your dashboard on this browser.</p><div className="mt-5 flex flex-wrap gap-3"><button onClick={()=>startQuiz(quizSubject)} className={primary}>Try again</button><button onClick={()=>setView("dashboard")} className={secondary}>View dashboard</button></div></div>}
       </>}
 
