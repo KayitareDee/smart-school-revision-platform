@@ -5,17 +5,10 @@ import SubjectCard from "../components/SubjectCard";
 import SectionTitle from "../components/SectionTitle";
 import Stat from "../components/Stat";
 import ProgressBar from "../components/ProgressBar";
+import { subjects } from "../data/subjects";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 
-type Subject = { id: string; name: string; description: string; topics: string[]; color: string };
 type Question = { id: number; subject: string; topic: string; prompt: string; options: string[]; answer: number; explanation: string };
-
-const subjects: Subject[] = [
-  { id: "mathematics", name: "Mathematics", description: "Build confidence in number, algebra and geometry.", topics: ["Algebra and equations", "Geometry and angles", "Statistics and probability"], color: "blue" },
-  { id: "english", name: "English", description: "Practise comprehension, grammar and writing.", topics: ["Reading comprehension", "Grammar and vocabulary", "Writing skills"], color: "emerald" },
-  { id: "physics", name: "Physics", description: "Understand forces, energy and electricity.", topics: ["Laws of motion", "Work, energy and power", "Electric circuits"], color: "violet" },
-  { id: "computer-science", name: "Computer Science", description: "Revise programming and computer systems.", topics: ["Programming fundamentals", "Data and algorithms", "Computer networks"], color: "amber" }
-];
 
 const questions: Question[] = [
   { id: 1, subject: "Mathematics", topic: "Algebra", prompt: "Solve: 3x + 5 = 20. What is x?", options: ["3", "5", "7", "15"], answer: 1, explanation: "Subtract 5 to get 3x = 15, then divide by 3." },
