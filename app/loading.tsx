@@ -1,0 +1,1 @@
+export default function Loading() { return <main className="mx-auto max-w-4xl px-5 py-12" aria-live="polite"><p className="text-sm font-semibold text-blue-700">Loading learning content…</p><div className="mt-4 h-3 w-2/3 animate-pulse rounded bg-slate-200" /><div className="mt-3 h-3 w-1/2 animate-pulse rounded bg-slate-200" /></main>; }
